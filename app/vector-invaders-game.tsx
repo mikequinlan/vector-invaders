@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 const WIDTH = 960;
 const HEIGHT = 720;
 const FIXED_STEP = 1 / 120;
-const VERSION = "1.0.1";
+const VERSION = "1.0.2";
 
 const COLORS = {
   ink: "#e6ffef",
@@ -253,7 +253,7 @@ class VectorInvadersEngine {
     if (!context) throw new Error("Canvas 2D is unavailable");
     this.context = context;
     this.onStatus = onStatus;
-    this.brandIcon.src = "/vector-invaders-icon.png";
+    this.brandIcon.src = new URL("vector-invaders-icon.png", document.baseURI).toString();
     this.brandIcon.addEventListener("load", () => this.draw());
 
     const random = seededRandom(1980);
