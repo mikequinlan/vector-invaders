@@ -34,11 +34,12 @@ test("server-renders the Vector Invaders game shell", async () => {
   assert.match(html, /<title>Vector Invaders — Play in your browser<\/title>/i);
   assert.match(html, /Vector Invaders/);
   assert.match(html, /Browser edition/);
-  assert.match(html, /WEB · v(?:<!-- -->)?1\.0\.0/);
+  assert.match(html, /WEB · v(?:<!-- -->)?1\.0\.1/);
   assert.match(html, /<canvas/i);
   assert.match(html, /aria-label="Game controls"/);
   assert.match(html, /Move left/);
   assert.match(html, /Fire/);
+  assert.doesNotMatch(html, /CRT/i);
   assert.doesNotMatch(html, /codex-preview|react-loading-skeleton|Your site is taking shape/i);
 });
 

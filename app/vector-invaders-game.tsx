@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 const WIDTH = 960;
 const HEIGHT = 720;
 const FIXED_STEP = 1 / 120;
-const VERSION = "1.0.0";
+const VERSION = "1.0.1";
 
 const COLORS = {
   ink: "#e6ffef",
@@ -83,7 +83,6 @@ type Saucer = {
 type GameStatus = {
   scene: Scene;
   muted: boolean;
-  effectsEnabled: boolean;
 };
 
 function clamp(value: number, minimum: number, maximum: number) {
@@ -227,7 +226,6 @@ class VectorInvadersEngine {
   private stars: Star[];
 
   scene: Scene = "title";
-  effectsEnabled = true;
   score = 0;
   highScore = 0;
   lives = 3;
@@ -272,7 +270,6 @@ class VectorInvadersEngine {
     return {
       scene: this.scene,
       muted: !this.audio.enabled,
-      effectsEnabled: this.effectsEnabled,
     };
   }
 
@@ -400,10 +397,6 @@ class VectorInvadersEngine {
       this.toggleSound();
       return;
     }
-    if (key === "keyf") {
-      this.toggleEffects();
-      return;
-    }
     if (this.scene === "title") {
       if (code === "Enter" || code === "Space") this.startNewGame();
     } else if (this.scene === "playing") {
@@ -463,12 +456,6 @@ class VectorInvadersEngine {
   toggleSound() {
     this.audio.toggle();
     if (this.audio.enabled) this.audio.play("menu");
-    this.emitStatus();
-  }
-
-  toggleEffects() {
-    this.effectsEnabled = !this.effectsEnabled;
-    this.audio.play("menu");
     this.emitStatus();
   }
 
@@ -803,7 +790,6 @@ class VectorInvadersEngine {
       if (this.scene === "paused") this.drawPause();
       else if (this.scene === "game-over") this.drawGameOver();
     }
-    if (this.effectsEnabled) this.drawCrtEffect();
   }
 
   private drawStars() {
@@ -857,8 +843,7 @@ class VectorInvadersEngine {
     ctx.stroke();
     this.text(`WAVE ${this.level}`, 31, 689, 17, COLORS.dim);
     const status = this.audio.enabled ? "SOUND ON" : "MUTED";
-    const effect = this.effectsEnabled ? "CRT ON" : "CRT OFF";
-    this.text(`${status}  ·  ${effect}  ·  v${VERSION}`, WIDTH - 30, 689, 17, COLORS.dim, "right");
+    this.text(`${status}  ·  v${VERSION}`, WIDTH - 30, 689, 17, COLORS.dim, "right");
     if (this.levelBannerTimer > 0) {
       this.text(`WAVE ${this.level}`, WIDTH / 2, HEIGHT / 2, 48, COLORS.yellow, "center", true);
     }
@@ -1003,7 +988,7 @@ class VectorInvadersEngine {
       "center",
     );
     this.text(
-      "M  sound     F  CRT effect     double-click  start",
+      "M  sound     double-click  start",
       WIDTH / 2,
       551,
       17,
@@ -1086,19 +1071,6 @@ class VectorInvadersEngine {
     ctx.fillText(value, x, y);
   }
 
-  private drawCrtEffect() {
-    const ctx = this.context;
-    ctx.save();
-    ctx.fillStyle = "rgba(0, 0, 0, 0.165)";
-    for (let y = 0; y < HEIGHT; y += 4) ctx.fillRect(0, y, WIDTH, 1);
-    const gradient = ctx.createRadialGradient(WIDTH / 2, HEIGHT / 2, 260, WIDTH / 2, HEIGHT / 2, 610);
-    gradient.addColorStop(0, "rgba(0, 0, 0, 0)");
-    gradient.addColorStop(0.72, "rgba(0, 0, 0, 0.08)");
-    gradient.addColorStop(1, "rgba(0, 0, 0, 0.6)");
-    ctx.fillStyle = gradient;
-    ctx.fillRect(0, 0, WIDTH, HEIGHT);
-    ctx.restore();
-  }
 }
 
 export function VectorInvadersGame() {
@@ -1107,7 +1079,6 @@ export function VectorInvadersGame() {
   const [status, setStatus] = useState<GameStatus>({
     scene: "title",
     muted: false,
-    effectsEnabled: true,
   });
 
   useEffect(() => {
@@ -1233,14 +1204,11 @@ export function VectorInvadersGame() {
             <button type="button" className="utility-button" onClick={() => gameRef.current?.toggleSound()}>
               {status.muted ? "Sound off" : "Sound on"}
             </button>
-            <button type="button" className="utility-button" onClick={() => gameRef.current?.toggleEffects()}>
-              CRT {status.effectsEnabled ? "on" : "off"}
-            </button>
           </div>
         </div>
 
         <p className="keyboard-hint">
-          <span>A/D or arrows</span> move · <span>Space or tap</span> fires · <span>P / Esc</span> pauses · <span>M</span> sound · <span>F</span> CRT
+          <span>A/D or arrows</span> move · <span>Space or tap</span> fires · <span>P / Esc</span> pauses · <span>M</span> sound
         </p>
         <p className="sr-only" aria-live="polite">
           Game state: {status.scene.replace("-", " ")}.
